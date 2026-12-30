@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCA-GENL Practice Exam</title>
+<meta name="claude:search" content="A timed practice exam for the NVIDIA Generative AI LLMs associate certification (NCA-GENL) with 96 multiple-choice questions. Take 50 questions in 60 minutes, or a full or quick paper, with a question palette and mark for review. Get a scorecard with topic-wise marks, then go back through wrong and left questions with explanations. Dark neon look with a three.js city where every tower is a question. Also: mock test, quiz, CBT.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Same night palette and type as the DSA Marks Portal. Every tower in the 3D city is one question. */
+:root{--bg:#04060f;--card:rgba(13,18,38,.82);--line:rgba(0,240,255,.22);--cyan:#00f0ff;--mag:#ff2ecc;--pur:#7b2eff;--green:#39ffb0;--amber:#ffc93c;--red:#ff4d6d;--text:#e8ecf8;--muted:#a4adcb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--text);font:16px/1.55 Inter,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+.veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(123,46,255,.2),transparent 60%),linear-gradient(180deg,transparent 50%,rgba(4,6,15,.75))}
+h1,h2,h3{font-family:Orbitron,sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{width:100%;max-width:1320px;margin:0 auto;padding:0 max(3vw,16px)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.6vw,28px);box-shadow:0 30px 80px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
+.box>h2{font-size:clamp(18px,2.2vw,22px);color:var(--cyan);margin-bottom:14px}
+.mut{color:var(--muted)}
+button{font:600 15px/1.2 Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;cursor:pointer;color:var(--text);background:rgba(4,6,15,.7);border:1px solid var(--line)}
+button:hover:not(:disabled){border-color:var(--cyan)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button.go{color:#04060f;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--green));border:0;box-shadow:0 5px 0 #067c76,0 0 26px rgba(0,240,255,.3);transition:transform .1s,box-shadow .1s}
+button.go:active{transform:translateY(4px);box-shadow:0 1px 0 #067c76}
+button.pink{color:#ffc4ef;border-color:rgba(255,46,204,.6);background:rgba(255,46,204,.12)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div>
+
+<style>
+#home .wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,80px);align-items:center;padding-block:32px}
+h1{font-weight:800;font-size:clamp(30px,4vw,52px);line-height:1.05;margin-bottom:16px;text-shadow:0 0 34px rgba(0,240,255,.45)}
+#home .lead{font-size:18px;max-width:34em;text-shadow:0 1px 10px #04060f}
+.rules{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:9px;max-width:34em}
+.rules li{padding:11px 15px;border-radius:12px;background:rgba(4,6,15,.74);border:1px solid rgba(0,240,255,.15);font-size:15px}
+.f{display:block;font-weight:600;margin-bottom:16px}
+.f input{display:block;width:100%;margin-top:7px;font:500 17px Inter,sans-serif;color:var(--text);background:rgba(4,6,15,.75);border:1px solid var(--line);border-radius:12px;padding:0 15px;height:52px}
+fieldset{border:0;padding:0;margin:0 0 22px}legend{padding:0;font-weight:600;margin-bottom:9px}
+.papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.papers label{display:block;text-align:center;padding:14px 6px;border-radius:14px;cursor:pointer;background:rgba(4,6,15,.7);border:1px solid var(--line);box-shadow:0 5px 0 rgba(0,240,255,.14);transition:transform .15s}
+.papers label:hover{transform:translateY(-3px)}
+.papers input{position:absolute;opacity:0}
+.papers label:has(:checked){border-color:var(--green);background:rgba(57,255,176,.14);box-shadow:0 5px 0 rgba(57,255,176,.45)}
+.papers label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.papers b{display:block;font:800 28px/1.1 Orbitron,sans-serif}
+.papers small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.agree{display:flex;gap:11px;align-items:center;margin-bottom:18px;font-size:15px;cursor:pointer}.agree input{flex:none;width:22px;height:22px;accent-color:var(--green)}
+#start{width:100%;min-height:56px;font-size:17px}
+@media(max-width:860px){#home .wrap{grid-template-columns:minmax(0,1fr);align-items:start}}
+</style>
+<main id="home"><div class="wrap">
+  <div>
+    <h1>NVIDIA Generative AI LLMs practice exam</h1>
+    <p class="lead">Practice for the NCA-GENL certification. The real exam has 50 to 60 questions in 60 minutes, so the 50-question paper is chosen for you.</p>
+    <ul class="rules">
+      <li><b>1 mark</b> for each correct answer, no negative marking.</li>
+      <li>“Choose two” questions need <b>both</b> answers right.</li>
+      <li>Questions and options are <b>shuffled</b> every time.</li>
+      <li>The paper <b>submits itself</b> when the timer reaches zero.</li>
+      <li>Practice pass mark is <b>70%</b>. Explanations open after you submit.</li>
+    </ul>
+    <p class="mut" style="margin-top:14px;font-size:14px">Unofficial practice paper, not made or endorsed by NVIDIA.</p>
+  </div>
+  <form class="box" id="form" autocomplete="off">
+    <label class="f">Candidate name<input id="name" maxlength="60" required></label>
+    <fieldset><legend>Choose your paper</legend><div class="papers">
+      <label><input type="radio" name="paper" id="p50" value="50" checked><b>50</b>Exam mode<small>60 min</small></label>
+      <label><input type="radio" name="paper" id="p96" value="96"><b>96</b>All<small>115 min</small></label>
+      <label><input type="radio" name="paper" id="p25" value="25"><b>25</b>Quick<small>30 min</small></label>
+    </div></fieldset>
+    <label class="agree"><input type="checkbox" id="agree" required><span>I have read the instructions and I am ready to begin.</span></label>
+    <button class="go" id="start">Start exam</button>
+  </form>
+</div></main>
+
+<style>
+#bar{position:sticky;top:0;z-index:5;background:rgba(4,6,15,.93);border-bottom:1px solid var(--line)}
+#bar .wrap{display:flex;align-items:center;gap:14px;padding-block:9px}
+#who{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;color:var(--muted)}#who b{color:var(--text);font-size:15px}
+#clock{font:700 24px/1 'JetBrains Mono',monospace;color:var(--green);padding:10px 14px;border-radius:12px;border:1px solid currentColor;background:#04060f}
+#clock.mid{color:var(--amber)}#clock.low{color:#fff;background:#c9183f;border-color:#ff4d6d;animation:beat 1s infinite}
+@keyframes beat{50%{box-shadow:0 0 26px #ff4d6d}}
+#left{height:4px;background:linear-gradient(90deg,var(--cyan),var(--green));transform-origin:0 0}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;padding-block:22px 40px;perspective:1600px}
+#card{transform-origin:50% 50% -200px}
+#card.fwd{animation:turnF .45s cubic-bezier(.2,.8,.2,1)}#card.back{animation:turnB .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes turnF{from{transform:rotateY(55deg);opacity:0}}@keyframes turnB{from{transform:rotateY(-55deg);opacity:0}}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+.top b{font:800 18px Orbitron,sans-serif;color:var(--cyan)}
+.tag{font-size:13px;font-weight:600;padding:4px 11px;border-radius:99px;background:rgba(123,46,255,.25);color:#dccbff}.tag.c2{background:rgba(255,201,60,.17);color:var(--amber)}
+#qt{font:600 clamp(18px,1.9vw,22px)/1.45 Inter,sans-serif;margin-bottom:18px;outline:0;text-wrap:pretty}
+.op{display:flex;gap:13px;align-items:center;padding:12px 14px;margin-bottom:11px;border-radius:14px;cursor:pointer;background:rgba(4,6,15,.72);border:1px solid rgba(140,155,200,.32);box-shadow:0 4px 0 rgba(140,155,200,.16);transition:transform .12s,box-shadow .12s}
+.op:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,240,255,.25)}
+.op input{position:absolute;opacity:0}
+.op i{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;font:700 15px 'JetBrains Mono',monospace;border:1.5px solid rgba(140,155,200,.55)}.op.sq i{border-radius:9px}
+.op:has(:checked){background:rgba(0,240,255,.15);border-color:var(--cyan);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,240,255,.5)}
+.op:has(:checked) i{background:var(--cyan);border-color:var(--cyan);color:#04060f}
+.op:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+#more{min-height:24px;font-size:14px;color:var(--amber)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.acts .go{margin-left:auto;min-width:130px}
+@media(max-width:520px){.op{flex-wrap:nowrap}}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:9px 8px;max-height:46vh;overflow-y:auto;padding:4px 4px 8px}
+.pal button{min-height:42px;padding:0;border-radius:10px;font:700 14px 'JetBrains Mono',monospace;background:#1a2140;border:1px solid #34406e;box-shadow:0 4px 0 #0d1228}
+.pal .seen{background:#5c1a2c;border-color:#ff4d6d;box-shadow:0 4px 0 #360d18}
+.pal .ans{background:var(--green);border-color:var(--green);color:#04140d;box-shadow:0 4px 0 #14855a}
+.pal .rev{background:#a3158a;border-color:var(--mag);box-shadow:0 4px 0 #5c0a4d}
+.pal .revans{background:#a3158a;border-color:var(--green);box-shadow:0 4px 0 var(--green)}
+.pal .cur{outline:3px solid #fff;outline-offset:1px}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:0 0 16px;font-size:13px;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:8px}.key b{flex:none;min-width:30px;padding:3px 5px;border-radius:7px;text-align:center;color:#fff;font:700 13px 'JetBrains Mono',monospace}
+#side .go{width:100%;margin-top:16px}
+.tip{font-size:13px;margin-top:14px}
+@media(max-width:940px){.desk{grid-template-columns:minmax(0,1fr)}.pal{max-height:none}.tip{display:none}}
+@media(max-width:520px){#clock{font-size:20px;padding:9px 10px}.acts button{flex:1 1 40%}.acts .go{margin:0}#bar .wrap{gap:8px}#bar button{padding:0 14px}}
+dialog{color:var(--text);max-width:440px;width:calc(100% - 32px);background:#0d1226}dialog::backdrop{background:rgba(4,6,15,.8)}
+dialog .key{font-size:15px;margin:16px 0}dialog .acts{justify-content:flex-end}dialog .acts .go{margin:0}
+#exam .box{background:rgba(11,15,32,.95)}
+.exp{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(123,46,255,.2);border:1px solid rgba(150,95,255,.6)}.exp b{display:block;color:#dccbff;margin-bottom:4px}
+.op.rt,.op.wr{cursor:default;transform:none!important}.op.rt{background:rgba(57,255,176,.14)!important;border-color:var(--green)!important;box-shadow:none!important}.op.rt i{background:var(--green)!important;border-color:var(--green)!important;color:#04140d}
+.op.wr{background:rgba(255,77,109,.16)!important;border-color:var(--red)!important;box-shadow:none!important}.op.wr i{background:#c9183f!important;border-color:#c9183f!important;color:#fff!important}
+.op em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px;text-align:right}
+.reviewing .op{cursor:default;padding-block:7px;margin-bottom:8px;box-shadow:none}.reviewing .op i{width:30px;height:30px}#more:empty{min-height:0}.reviewing #qt{font-size:18px;margin-bottom:12px}
+.pal .ok{background:var(--green);border-color:var(--green);color:#04140d;box-shadow:0 4px 0 #14855a}.pal .no{background:#c9183f;border-color:var(--red);box-shadow:0 4px 0 #6d0c22}.pal .skip{background:#4a557e;border-color:#7380ad;box-shadow:0 4px 0 #252c48}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.tabs button{min-height:44px;padding:0 13px;font-size:14px}.tabs [aria-pressed=true]{background:var(--cyan);color:#04060f}
+.vd{font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;color:#fff;background:#4a557e}.vd.ok{background:var(--green);color:#04140d}.vd.no{background:#c9183f}
+@media(min-width:941px){#exam{height:100dvh;display:flex;flex-direction:column}.desk{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;padding-block:18px;width:100%}
+#card,#side{display:flex;flex-direction:column;min-height:0;padding:22px 26px}#scroll{flex:1;min-height:0;overflow-y:auto;padding:4px 8px 4px 4px;margin:0 -8px 0 -4px}#card .acts{padding-top:14px;border-top:1px solid var(--line)}#pal{max-height:none;flex:0 1 auto;min-height:60px;align-content:start}#side .go{margin-top:auto}#side .tip{margin-top:12px}}
+@media(max-width:940px){#card .acts{position:sticky;bottom:0;background:#0b0f20;padding:12px 0;z-index:2}}
+</style>
+<main id="exam" hidden>
+  <div id="bar"><div class="wrap"><div id="who"></div><div id="clock" role="timer" aria-label="Time left"></div><button id="sub1" class="pink">Submit</button></div><div id="left"></div></div>
+  <div class="wrap desk">
+    <section class="box" id="card">
+      <div class="top" id="qtop"></div><div id="scroll"><h2 id="qt" tabindex="-1" style="color:var(--text)"></h2>
+      <div id="ops"></div><p id="more" aria-live="polite"></p><div class="exp" id="exp" hidden></div></div>
+      <div class="acts"><button id="prev">Previous</button><button id="clear">Clear answer</button><button id="mark" class="pink"></button><button id="next" class="go">Save and next</button></div>
+    </section>
+    <aside class="box" id="side"><h2>Question palette</h2><div class="tabs" id="tabs" hidden></div><div class="key" id="key"></div><div class="pal" id="pal"></div>
+      <button class="go" id="sub2">Submit exam</button><p class="mut tip">Keys: A to E choose, N next, P previous, M mark for review.</p></aside>
+  </div>
+</main>
+<dialog class="box" id="dlg" aria-labelledby="dh"><h2 id="dh">Submit your exam?</h2><p class="mut">You cannot change answers after this.</p><div class="key" id="dkey"></div><div class="acts"><button id="stay">Keep writing</button><button class="go" id="yes">Submit now</button></div></dialog>
+<div class="sr" id="live" aria-live="assertive"></div>
+
+<style>
+#done .wrap{padding-block:28px 60px;display:grid;gap:18px}
+.city{min-height:44vh;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.city h1{margin:0 0 6px;font-size:clamp(28px,4.4vw,54px)}.city p{text-shadow:0 1px 8px #04060f}
+.city .cap{align-self:flex-start;background:rgba(4,6,15,.82);padding:7px 14px;border-radius:99px;font-size:14px}
+.sheet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.dial{position:relative;width:210px;height:210px}.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:11;stroke:rgba(255,255,255,.1)}.dial .v{stroke:var(--green);stroke-linecap:round;transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)}.fail .dial .v{stroke:var(--red)}
+.dial div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.dial b{font:800 46px/1 Orbitron,sans-serif}.dial span{color:var(--muted);margin-top:6px}
+.res{display:inline-block;font:800 18px Orbitron,sans-serif;padding:7px 18px;border-radius:99px;background:var(--green);color:#04140d;margin-bottom:14px}.fail .res{background:#c9183f;color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.facts div{padding:12px;border-radius:14px;background:rgba(4,6,15,.6);border:1px solid var(--line);font-size:14px;color:var(--muted)}.facts b{display:block;font:800 23px/1.3 Orbitron,sans-serif;color:var(--text)}
+.tp{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) 74px;gap:6px 16px;align-items:center;padding:9px 0}
+.tp b{font:700 17px 'JetBrains Mono',monospace;text-align:right}
+.tp div{height:16px;border-radius:5px;background:rgba(255,255,255,.09);overflow:hidden}.tp i{display:block;height:100%;border-radius:5px}
+#done .acts{margin:0}#done .acts .go{margin:0}
+@media(max-width:640px){.sheet{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.sheet>:last-child{width:100%}.facts{grid-template-columns:1fr 1fr}.tp{grid-template-columns:minmax(0,1fr) auto}.tp div{grid-column:1/-1;grid-row:2}}
+@media print{#stage,.veil,.acts,.cap{display:none!important}:root{--text:#111826;--muted:#4b5575;--card:#fff;--line:#c8d0e4;--cyan:#111826}body{background:#fff;color-scheme:light}.city{min-height:0}h1,.city p{text-shadow:none}.box{box-shadow:none;break-inside:avoid}.facts div{background:#fff}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<main id="done" hidden><div class="wrap">
+  <header class="city"><div><h1 id="rh" tabindex="-1" style="outline:0"></h1><p id="rs"></p></div><p class="cap">Each tower is one question: green right, red wrong, grey left</p></header>
+  <section class="box sheet" id="sheet"><div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53"/><circle class="v" id="arc" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="0 200"/></svg><div><b id="mk"></b><span id="mkof"></span></div></div>
+    <div><span class="res" id="rr"></span><div class="facts" id="facts"></div></div></section>
+  <div class="acts"><button class="go" id="miss"></button><button id="retry" class="pink"></button><button id="again">Take a new paper</button><button id="copy">Copy scorecard</button><button id="pdf" hidden>Save as PDF</button></div>
+  <section class="box"><h2>Marks by topic</h2><div id="topics"></div></section>
+  <section class="box"><h2>Question by question</h2><p class="mut" style="margin-bottom:14px">Open any number to see the correct answer and its explanation.</p><div class="pal" id="map" style="max-height:none"></div></section>
+</div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* QUESTIONS: n = number, q = question, o = options in A to E order, a = correct letter(s), e = explanation */
+const D=[
+{"n": 1, "q": "Which of the following best describes Word2vec?", "o": ["A programming language used to build artificial intelligence models.", "A statistical technique used to analyze word frequency in a text corpus.", "A deep learning algorithm used to generate word embeddings from text data.", "A database management system designed for storing and querying word data."], "a": "C", "e": "Word2vec trains a small neural network to predict words from their context, and the learned weights become word embeddings. Similar words end up with similar vectors. Counting word frequency is what TF-IDF or bag of words does."},
+{"n": 2, "q": "In the context of language models, what does an autoregressive model predict?", "o": ["The probability of the next token in a text given the previous tokens.", "The probability of the next token using a Monte Carlo sampling of past tokens.", "The next token solely using recurrent network or LSTM cells.", "The probability of the next token by looking at the previous and future input tokens."], "a": "A", "e": "Autoregressive models such as GPT generate left to right: each token is predicted from the tokens before it. Looking at both past and future tokens is how masked models such as BERT work."},
+{"n": 3, "q": "In large-language models, what is the purpose of the attention mechanism?", "o": ["To measure the importance of the words in the output sequence.", "To determine the order in which words are generated.", "To capture the order of the words in the input sequence.", "To assign weights to each word in the input sequence."], "a": "D", "e": "Attention scores how relevant each input token is to the token being processed and gives it a weight. It does not know word order by itself; that comes from positional encoding."},
+{"n": 4, "q": "In the transformer architecture, what is the purpose of positional encoding?", "o": ["To remove redundant information from the input sequence.", "To encode the semantic meaning of each token in the input sequence.", "To add information about the order of each token in the input sequence.", "To encode the importance of each token in the input sequence."], "a": "C", "e": "A transformer processes all tokens in parallel, so it has no built-in sense of order. Positional encoding adds position information to each token embedding. Meaning is carried by the embedding itself."},
+{"n": 5, "q": "Which technique is designed to train a deep learning model by adjusting the weights of the neural network based on the error between the predicted and actual outputs?", "o": ["Gradient Boosting", "Principal Component Analysis", "K-means Clustering", "Backpropagation"], "a": "D", "e": "Backpropagation computes the gradient of the error with respect to every weight, and an optimizer uses those gradients to update the weights. Gradient boosting is an ensemble of trees, PCA reduces dimensions and K-means clusters data."},
+{"n": 6, "q": "What is a foundation model in the context of Large Language Models (LLMs)?", "o": ["A model that sets the state-of-the-art results for any of the tasks that compose the General Language Understanding Evaluation (GLUE) benchmark.", "Any model trained on vast quantities of data at scale whose goal is to serve as a starter that can be adapted to a variety of downstream tasks.", "Any model validated by the artificial intelligence safety institute as the foundation for building transformer-based applications.", "Any model based on the foundation paper “Attention is all you need”, that uses recurrent neural networks and convolution layers."], "a": "B", "e": "A foundation model is trained once on very large, broad data and then adapted to many tasks by prompting or fine-tuning. Topping one benchmark such as GLUE is not what defines it."},
+{"n": 7, "q": "Why is layer normalization important in transformer architectures?", "o": ["To enhance the model's ability to generalize to new data.", "To compress the model size for efficient storage.", "To stabilize the learning process by adjusting the inputs across the features.", "To encode positional information within the sequence."], "a": "C", "e": "Layer normalization rescales activations across the features of each token, which keeps their range steady and makes deep transformers train stably. Order information comes from positional encoding, not from normalization."},
+{"n": 8, "q": "Why do we need positional encoding in transformer-based models?", "o": ["To increase the throughput of the model.", "To represent the order of elements in a sequence.", "To prevent overfitting of the model.", "To reduce the dimensionality of the input data."], "a": "B", "e": "Self-attention alone gives the same result for any word order. Positional encoding tells the model where each token sits, so “dog bites man” differs from “man bites dog”."},
+{"n": 9, "q": "What do we usually refer to as generative AI?", "o": ["A branch of artificial intelligence that focuses on creating models that can generate new and original data.", "A branch of artificial intelligence that focuses on auto generation of models for classification.", "A branch of artificial intelligence that focuses on improving the efficiency of existing models.", "A branch of artificial intelligence that focuses on analyzing and interpreting existing data."], "a": "A", "e": "Generative AI learns the distribution of its training data and produces new content such as text, images, audio or code. Analysing or classifying existing data is discriminative or analytical AI."},
+{"n": 10, "q": "Which of the following is an activation function used in neural networks?", "o": ["Sigmoid function", "K-means clustering function", "Mean Squared Error function", "Diffusion function"], "a": "A", "e": "Sigmoid is an activation function that squashes any value into the range 0 to 1. K-means is a clustering algorithm and mean squared error is a loss function."},
+{"n": 11, "q": "In ML applications, which machine learning algorithm is commonly used for creating new data based on existing data?", "o": ["Decision tree", "Support vector machine (SVM)", "Generative adversarial network (GAN)", "K-means clustering"], "a": "C", "e": "In a GAN, a generator creates synthetic samples while a discriminator tries to tell them from real ones, so the generator learns to make realistic new data. Trees, SVM and K-means do not generate data this way."},
+{"n": 12, "q": "What statement best describes the diffusion models in generative AI?", "o": ["Diffusion models are probabilistic generative models that progressively inject noise into data, then learn to reverse this process for sample generation.", "Diffusion models are discriminative models that use gradient-based optimization algorithms to classify data points.", "Diffusion models are unsupervised models that use clustering algorithms to group similar data points together.", "Diffusion models are generative models that use a transformer architecture to learn the underlying probability distribution of the data."], "a": "A", "e": "Diffusion models add noise to data step by step, then train a network to undo it. Sampling starts from pure noise and denoises it. Using a transformer is optional, so it does not define them."},
+{"n": 13, "q": "What is the main consequence of the scaling law in deep learning for real-world applications?", "o": ["With more data, it is possible to exceed the irreducible error region.", "The best performing model can be established even in the small data region.", "Small and medium error regions can approach the results of the big data region.", "In the power-law region, with more data it is possible to achieve better results."], "a": "D", "e": "Deep learning error falls roughly as a power law with data size, so more data keeps improving results in that region. It cannot go below the irreducible error, and the small-data region is not reliable."},
+{"n": 14, "q": "In Natural Language Processing, there are a group of steps in problem formulation collectively known as word representations (also word embeddings). Which of the following are Deep Learning models that can be used to produce these representations for NLP tasks? (Choose two.)", "o": ["Word2vec", "WordNet", "Kubernetes", "TensorRT", "BERT"], "a": "AE", "e": "Word2vec and BERT are neural models that output word vectors: Word2vec gives one fixed vector per word, BERT gives context-dependent ones. WordNet is a hand-built lexical database, Kubernetes manages containers and TensorRT speeds up inference."},
+{"n": 15, "q": "What is the purpose of the NVIDIA NEMO Toolkit?", "o": ["NeMo focuses on the morphology of a language by studying its words, and how they are formed.", "NeMo helps researchers to develop models that trade-off size with minimum loss impact.", "NeMo facilitates the creation of models for speech recognition and natural language understanding.", "NeMo helps researchers develop state-of-the-art models for computer vision based on convolutions."], "a": "C", "e": "NeMo is NVIDIA's toolkit for building conversational and generative AI: speech recognition, text to speech, language understanding and LLMs. It is not a linguistics or computer vision library."},
+{"n": 16, "q": "Which of the following is a parameter-efficient fine-tuning approach that one can use to fine-tune LLMs in a memory efficient fashion?", "o": ["Tensor-RT", "NEMO", "Chinchilla", "LoRA"], "a": "D", "e": "LoRA freezes the original weights and trains only small low-rank matrices added to them, which cuts the memory needed for fine-tuning. TensorRT is for inference, NeMo is a framework and Chinchilla is a model."},
+{"n": 17, "q": "Which approach to text classification with LLMs is most suitable for software developers working with limited labeled data in a new domain?", "o": ["Transfer learning from a similar domain without any adaptation to the new task.", "Fully supervised fine-tuning of the entire LLM on a large domain-specific dataset.", "Unsupervised clustering of text data followed by manual labeling of cluster centers.", "Few-shot learning with carefully crafted prompts to leverage pre-trained LLM knowledge."], "a": "D", "e": "With little labelled data, putting a few good examples in the prompt uses what the LLM already knows. Full fine-tuning needs a large labelled dataset, and transfer without any adaptation may not fit the new domain."},
+{"n": 18, "q": "What is the purpose of the NLP technique of Named Entity Recognition (NER)?", "o": ["To identify and classify words or phrases in text.", "To perform language translation.", "To generate natural language responses.", "To analyze sentiment and emotions in text."], "a": "A", "e": "NER finds spans of text and labels them with types such as person, organization, place or date. Translation, text generation and sentiment analysis are separate NLP tasks."},
+{"n": 19, "q": "Which of the following prompt engineering techniques is most effective for improving an LLM's performance on multi-step reasoning tasks?", "o": ["Few-shot prompting with unrelated examples.", "Retrieval-augmented generation without context.", "Chain-of-thought prompting with explicit intermediate steps.", "Zero-shot prompting with detailed task descriptions."], "a": "C", "e": "Chain-of-thought prompting makes the model write out intermediate steps before the final answer, which helps on arithmetic, logic and other multi-step problems. Unrelated examples add no useful guidance."},
+{"n": 20, "q": "What is ‘chunking’ in Retrieval-Augmented Generation (RAG)?", "o": ["A technique used in RAG to split text into meaningful segments.", "A concept in RAG that refers to the training of large language models.", "Rewrite blocks of text to fill a context window.", "A method used in RAG to generate random text."], "a": "A", "e": "Chunking splits documents into smaller meaningful pieces before they are embedded and indexed. The retriever can then return only the relevant passages, and they fit in the context window."},
+{"n": 21, "q": "What is the purpose of few-shot learning in prompt engineering?", "o": ["To optimize hyperparameters", "To fine-tune a model on a massive dataset", "To train a model from scratch", "To give a model some examples"], "a": "D", "e": "Few-shot prompting places a handful of worked examples in the prompt so the model picks up the pattern. No weights change, so it is neither training nor fine-tuning."},
+{"n": 22, "q": "What is the main difference between forward diffusion and reverse diffusion in diffusion models of Generative AI?", "o": ["Forward diffusion uses feed-forward networks, while reverse diffusion uses recurrent networks.", "Forward diffusion uses bottom-up processing, while reverse diffusion uses top-down processing to generate samples from noise vectors.", "Forward diffusion focuses on generating a sample from a given noise vector, while reverse diffusion reverses the process by estimating the latent space representation of a given sample.", "Forward diffusion focuses on progressively injecting noise into data, while reverse diffusion focuses on generating new samples from the given noise vectors"], "a": "D", "e": "The forward process gradually adds noise to real data until it is pure noise. The reverse process is learned: it removes noise step by step to create new samples."},
+{"n": 23, "q": "What is Retrieval Augmented Generation (RAG)?", "o": ["RAG is a technique used to fine-tune pre-trained LLMs for improved performance.", "RAG is a method for manipulating and generating text-based data using Transformer-based LLMs.", "RAG is a methodology that combines an information retrieval component with a response generator.", "RAG is an architecture used to optimize the output of an LLM by retraining the model with domain-specific data."], "a": "C", "e": "RAG first retrieves relevant documents from a knowledge source, then gives them to the generator as context. The model is not retrained, which is why the fine-tuning and retraining options are wrong."},
+{"n": 24, "q": "In neural networks, the vanishing gradient problem refers to what problem or issue?", "o": ["The issue of gradients becoming too large during backpropagation, leading to unstable training.", "The problem of underfitting in neural networks, where the model fails to capture the underlying patterns in the data.", "The issue of gradients becoming too small during backpropagation, resulting in slow convergence or stagnation of the training process.", "The problem of overfitting in neural networks, where the model performs well on the training data but poorly on new, unseen data."], "a": "C", "e": "Gradients are multiplied layer by layer in backpropagation. When the factors are small, the early layers receive almost no gradient and learn very slowly. Gradients growing too large is the exploding gradient problem."},
+{"n": 25, "q": "What type of model would you use in emotion classification tasks?", "o": ["SVM model", "Encoder model", "Auto-encoder model", "Siamese model"], "a": "B", "e": "Emotion classification needs an understanding of the whole input, which encoder models such as BERT provide, with a classification head on top. An SVM can classify too, but needs separately made features. Siamese models compare pairs of inputs."},
+{"n": 26, "q": "When comparing and contrasting the ReLU and sigmoid activation functions, which statement is true?", "o": ["ReLU is less computationally efficient than sigmoid, but it is more accurate than sigmoid.", "ReLU is more computationally efficient, but sigmoid is better for predicting probabilities.", "ReLU is a linear function while sigmoid is non-linear.", "ReLU and sigmoid both have a range of 0 to 1"], "a": "B", "e": "ReLU is just max(0, x), so it is cheap to compute. Sigmoid outputs a value between 0 and 1, which suits probabilities. ReLU is non-linear and its output has no upper limit."},
+{"n": 27, "q": "What are the main advantages of instructed large language models over traditional, small language models (< 300M parameters)? (Choose two.)", "o": ["Smaller latency, higher throughput.", "Cheaper computational costs during inference.", "Single generic model can do more than one tasks.", "It is easier to explain the predictions.", "Trained without the need for labeled data."], "a": "CE", "e": "One instruction-tuned LLM can handle many tasks through prompts, and its base model is pre-trained by self-supervision on unlabelled text. In exchange it is slower, costlier and harder to explain than a small model. Note that the instruction-tuning stage itself does use labelled examples."},
+{"n": 28, "q": "Which of the following best describes the purpose of attention mechanisms in transformer models?", "o": ["To focus on relevant parts of the input sequence for use in the downstream task.", "To compress the input sequence for faster processing.", "To generate random noise for improved model robustness.", "To convert text into numerical representations."], "a": "A", "e": "Attention lets the model concentrate on the parts of the input that matter for the current step. Converting text to numbers is the job of the tokenizer and embedding layer."},
+{"n": 29, "q": "Transformers are useful for language modeling because their architecture is uniquely suited for handling which of the following?", "o": ["Long sequences", "Translations", "Embeddings", "Class tokens"], "a": "A", "e": "Self-attention links any two positions directly and processes them in parallel, so long-range context is kept better than in RNNs. Translation is one application of this strength, not the architectural reason."},
+{"n": 30, "q": "What is a Tokenizer in Large Language Models (LLM)?", "o": ["A tool used to split text into smaller units called tokens for analysis and processing.", "A method to remove stop words and punctuation marks from text data.", "A machine learning algorithm that predicts the next word/token in a sequence of text.", "A technique used to convert text data into numerical representations called tokens for machine learning."], "a": "A", "e": "A tokenizer breaks text into tokens: words, subwords or characters. The tokens are then mapped to integer IDs, but the token itself is a unit of text and the numerical vectors come from the embedding layer."},
+{"n": 31, "q": "You are working on developing an application to classify images of animals and need to train a neural model. However, you have a limited amount of labeled data. Which technique can you use to leverage the knowledge from a model pre-trained on a different task to improve the performance of your new model?", "o": ["Dropout", "Early stopping", "Random initialization", "Transfer learning"], "a": "D", "e": "Transfer learning reuses features from a model trained on a large dataset and fine-tunes them on your small one. Dropout and early stopping only reduce overfitting; they bring in no outside knowledge."},
+{"n": 32, "q": "In the Transformer architecture, which of the following statements about the Q (query), K (key), and V (value) matrices is correct?", "o": ["K is responsible for computing the attention scores between the query and key vectors.", "Q represents the query vector used to retrieve relevant information from the input sequence.", "Q, K, and V are randomly initialized weight matrices used for positional encoding", "V is used to calculate the positional embeddings for each token in the input sequence."], "a": "B", "e": "The query expresses what a token is looking for. It is compared with the keys to get attention scores, and those scores weight the values. None of the three is used for positional encoding."},
+{"n": 33, "q": "What is the primary purpose of applying various image transformation techniques (e.g., flipping, rotation, zooming) to a dataset?", "o": ["To simplify the model's architecture, making it easier to interpret the results.", "To artificially expand the dataset's size and improve the model's ability to generalize.", "To reduce the computational resources required for training deep learning models.", "To ensure perfect alignment and uniformity across all images in the dataset."], "a": "B", "e": "Flips, rotations and zooms create varied versions of existing images. The model sees more variety and generalizes better without new data being collected. Augmentation usually adds compute rather than saving it."},
+{"n": 34, "q": "In the context of data preprocessing for Large Language Models (LLMs), what does tokenization refer to?", "o": ["Converting text into numerical representations.", "Applying data augmentation techniques to generate more training data.", "Splitting text into smaller units like words or subwords.", "Removing stop words from the text."], "a": "C", "e": "Tokenization splits raw text into smaller units such as words or subwords. Turning those units into numbers is the next step, done through token IDs and embeddings."},
+{"n": 35, "q": "In the context of a natural language processing (NLP) application, which approach is most effective for implementing zero-shot learning to classify text data into categories that were not seen during training?", "o": ["Train the new model from scratch for each new category encountered.", "Use rule-based systems to manually define the characteristics of each category.", "Use a pre-trained language model with semantic embeddings.", "Use a large, labeled dataset for each possible category."], "a": "C", "e": "A pre-trained model places texts and category names in the same semantic space, so a text can be matched to a label it never saw in training. Retraining or labelled data for each category would not be zero-shot."},
+{"n": 36, "q": "Which technique uses a model pre-trained on a different task to improve a new text classifier that has limited labeled data?", "o": ["Data augmentation", "Gradient clipping", "Batch normalization", "Transfer learning"], "a": "D", "e": "Transfer learning starts from knowledge gained on another task, so far less labelled data is needed. Gradient clipping and batch normalization only stabilize training."},
+{"n": 37, "q": "Which library is used to accelerate data preparation operations on the GPU?", "o": ["cuML", "XGBoost", "cuDF", "cuGraph"], "a": "C", "e": "cuDF is the RAPIDS DataFrame library with a pandas-like API for loading, filtering, joining and cleaning data on the GPU. cuML is for machine learning, cuGraph for graph analytics and XGBoost for boosted trees."},
+{"n": 38, "q": "When fine-tuning an LLM for a specific application, why is it essential to perform exploratory data analysis (EDA) on the new training dataset?", "o": ["To assess the computing resources required for fine-tuning", "To uncover patterns and anomalies in the dataset", "To select the appropriate learning rate for the model", "To determine the optimum number of layers in the neural network"], "a": "B", "e": "EDA shows class imbalance, duplicates, odd lengths, noise and outliers before you spend compute on training. Learning rate and layer count are modelling choices, not findings from the data."},
+{"n": 39, "q": "Why might stemming or lemmatizing text be considered a beneficial preprocessing step in the context of computing TF-IDF vectors for a corpus?", "o": ["It reduces the number of unique tokens by collapsing variant forms of a word into their root form, potentially decreasing noise in the data.", "It enhances the aesthetic appeal of the text, making it easier for readers to understand the document's content.", "It increases the complexity of the dataset by introducing more unique tokens, enhancing the distinctiveness of each document.", "It guarantees an increase in the accuracy of TF-IDF vectors by ensuring more precise word usage distinction."], "a": "A", "e": "Stemming and lemmatization merge forms such as “run”, “runs” and “running” into one term. The vocabulary shrinks and the counts become less sparse. Better accuracy is likely in some cases but never guaranteed."},
+{"n": 40, "q": "You are using RAPIDS and Python for a data analysis project. Which pair of statements best explains how RAPIDS accelerates data science?", "o": ["RAPIDS enables on-GPU processing of computationally expensive calculations and minimizes CPU-GPU memory transfers.", "RAPIDS focuses on CPU processing, providing faster speeds compared to traditional Python libraries.", "RAPIDS is a Python library that provides functions to accelerate the PCIE bus throughput via word-doubling.", "RAPIDS provides lossless compression of CPU-GPU memory transfers to speed up data analysis."], "a": "A", "e": "RAPIDS keeps data in GPU memory and runs the whole pipeline there, which avoids slow copies between CPU and GPU. It does not work by speeding up the PCIe bus or by compressing transfers."},
+{"n": 41, "q": "When should one use data clustering and visualization techniques such as tSNE or UMAP?", "o": ["When there is a need to handle missing values and impute them in the dataset.", "When there is a need to perform regression analysis and predict continuous numerical values.", "When there is a need to reduce the dimensionality of the data and visualize the clusters in a lower-dimensional space.", "When there is a need to perform feature extraction and identify important variables in the dataset."], "a": "C", "e": "t-SNE and UMAP project high-dimensional data to two or three dimensions while keeping neighbours close, so clusters become visible. They are not for regression, filling missing values or ranking features."},
+{"n": 42, "q": "Which of the following tasks is a primary application of XGBoost and cuML?", "o": ["Inspecting, cleansing, and transforming data", "Performing GPU-accelerated machine learning tasks", "Training deep learning models", "Data visualization and analysis"], "a": "B", "e": "cuML offers GPU versions of common machine learning algorithms, and XGBoost has GPU-accelerated gradient boosting. Cleaning data is the job of cuDF, and deep learning uses PyTorch or TensorFlow."},
+{"n": 43, "q": "In Exploratory Data Analysis (EDA) for Natural Language Understanding (NLU), which method is essential for understanding the contextual relationship between words in textual data?", "o": ["Computing the frequency of individual words to identify the most common terms in a text.", "Applying sentiment analysis to gauge the overall sentiment expressed in a text.", "Generating word clouds to visually represent word frequency and highlight key terms", "Creating n-gram models to analyze patterns of word sequences like bigrams and trigrams."], "a": "D", "e": "N-grams keep neighbouring words together, so they show which words occur with which. Word counts and word clouds treat every word on its own and lose that context."},
+{"n": 44, "q": "You are working with a data scientist on a project that involves analyzing and processing textual data to extract meaningful insights and patterns. There is not much time for experimentation and you need to choose a Python package for efficient text analysis and manipulation. Which Python package is best suited for the task?", "o": ["NumPy", "spaCy", "Pandas", "Matplotlib"], "a": "B", "e": "spaCy is built for text: tokenization, tagging, parsing and entity recognition with ready pre-trained pipelines. NumPy and pandas handle arrays and tables, and Matplotlib draws plots."},
+{"n": 45, "q": "What are some methods to overcome limited throughput between CPU and GPU?", "o": ["Using techniques like memory pooling.", "Upgrade the GPU to a higher-end model.", "Increase the clock speed of the CPU.", "Increase the number of CPU cores."], "a": "A", "e": "Memory pooling allocates a block once and reuses it, which avoids repeated allocation and transfer overhead. A faster GPU, a higher CPU clock or more cores leave the CPU-GPU link itself unchanged."},
+{"n": 46, "q": "Which of the following contributes to the ability of RAPIDS to accelerate data processing? (Choose two.)", "o": ["Enabling data processing to scale to multiple GPUs.", "Ensuring that CPUs are running at full clock speed.", "Using the GPU for parallel processing of data", "Subsampling datasets to provide rapid but approximate answers.", "Providing more memory for data analysis."], "a": "AC", "e": "RAPIDS gets its speed from massively parallel processing on the GPU and can scale across several GPUs with Dask. It does not subsample your data, and GPU memory is usually smaller than system memory."},
+{"n": 47, "q": "Which tool would you use to select training data with specific keywords?", "o": ["Tableau dashboard", "ActionScript", "JSON parser", "Regular expression filter"], "a": "D", "e": "A regular expression matches text patterns, so it can quickly filter records that contain given keywords. A JSON parser only reads structure, and Tableau is for dashboards."},
+{"n": 48, "q": "You are working on a project that involves analyzing and visualizing a large dataset. Which technique can you use to reduce the dimensionality of the dataset and visualize it in a lower-dimensional space?", "o": ["T-distributed Stochastic Neighbor Embedding (t-SNE)", "K-means clustering", "Random Forests", "Support Vector Machines (SVM)"], "a": "A", "e": "t-SNE maps high-dimensional points to two or three dimensions for plotting. K-means groups points without reducing dimensions, while Random Forest and SVM are supervised models."},
+{"n": 49, "q": "Which framework is used for building end-to-end GPU-accelerated data science pipelines?", "o": ["NVIDIA RAPIDS", "Scikit-learn", "PyTorch", "TensorFlow"], "a": "A", "e": "RAPIDS covers the full data science pipeline on the GPU: cuDF for data, cuML for machine learning and cuGraph for graphs. Scikit-learn runs mainly on the CPU, and PyTorch and TensorFlow are deep learning frameworks."},
+{"n": 50, "q": "Which calculation is most commonly used to measure the semantic closeness of two text passages?", "o": ["Jaccard similarity", "Euclidean distance", "Cosine similarity", "Hamming distance"], "a": "C", "e": "Cosine similarity compares the angle between two embedding vectors, so it reflects meaning rather than text length. Jaccard only counts shared words, and Hamming compares strings position by position."},
+{"n": 51, "q": "What is the correct order of steps in an ML project?", "o": ["Model evaluation, Data preprocessing, Model training, Data collection", "Model evaluation, Data collection, Data preprocessing, Model training", "Data preprocessing, Data collection, Model training, Model evaluation", "Data collection, Data preprocessing, Model training, Model evaluation"], "a": "D", "e": "You need data before you can clean it, clean data before training, and a trained model before evaluation. In practice you loop back, but this is the basic order."},
+{"n": 52, "q": "What is the prompt “Translate English to French: cheese =>” an example of?", "o": ["Few-shot learning", "Fine tuning a model", "One-shot learning", "Zero-shot learning"], "a": "D", "e": "The prompt gives an instruction and no solved example, so it is zero-shot. One example such as “sea otter => loutre de mer” would make it one-shot, and several would make it few-shot."},
+{"n": 53, "q": "Which metric is primarily used to evaluate the quality of the text generated by language models?", "o": ["Perplexity", "Precision", "Recall", "Accuracy"], "a": "A", "e": "Perplexity measures how well a language model predicts text; lower is better. Precision, recall and accuracy are classification metrics. Perplexity does not judge factual correctness, so human or task-based checks are still useful."},
+{"n": 54, "q": "In the field of AI experimentation, what is the GLUE benchmark used to evaluate performance of?", "o": ["AI models on speech recognition tasks.", "AI models on image recognition tasks.", "AI models on a range of natural language understanding tasks.", "AI models on reinforcement learning tasks."], "a": "C", "e": "GLUE is a set of English language understanding tasks such as sentiment, paraphrase and textual entailment. It does not cover speech, images or reinforcement learning."},
+{"n": 55, "q": "Your company has upgraded from a legacy LLM model to a new model that allows for larger sequences and higher token limits. What is the most likely result of upgrading to the new model?", "o": ["The number of tokens is fixed for all existing language models, so there is no benefit to upgrading to higher token limits.", "The newer model allows for larger context, so the outputs will improve without increasing inference time overhead.", "The newer model allows the same context lengths, but the larger token limit will result in more comprehensive and longer outputs with more detail.", "The newer model allows larger context, so outputs will improve, but you will likely incur longer inference times."], "a": "D", "e": "A larger context window lets the model use more information, but attention has more tokens to process, so latency and cost usually go up. Token limits do differ between models."},
+{"n": 56, "q": "In evaluating the transformer model for translation tasks, what is a common approach to assess its performance?", "o": ["Analyzing the lexical diversity of the model's translations compared to source texts.", "Comparing the model's output with human-generated translations on a standard dataset.", "Evaluating the consistency of translation tone and style across different genres of text.", "Measuring the syntactic complexity of the model's translations against a corpus of professional translations."], "a": "B", "e": "The usual test is to compare the output with human reference translations on a standard dataset such as WMT, using a metric like BLEU. Tone, diversity and syntax alone do not show whether the meaning is right."},
+{"n": 57, "q": "Which metric is commonly used to evaluate machine-translation models?", "o": ["Mean Absolute Error (MAE)", "BLEU score", "F1 score", "Accuracy"], "a": "B", "e": "BLEU measures n-gram overlap between the machine translation and human references. MAE is for regression, while F1 and accuracy are for classification."},
+{"n": 58, "q": "You have developed a deep learning model for a recommendation system. You want to evaluate the performance of the model using A/B testing. What is the rationale for using A/B testing with deep learning model performance?", "o": ["A/B testing ensures that the deep learning model is robust and can handle different variations of input data.", "A/B testing allows for a controlled comparison between two versions of the model, helping to identify the version that performs better.", "A/B testing methodologies integrate rationale and technical commentary from the designers of the deep learning model.", "A/B testing helps in collecting comparative latency data to evaluate the performance of the deep learning model"], "a": "B", "e": "A/B testing shows two versions to comparable groups at the same time, so a difference in results can be credited to the model. It covers user outcomes, not only latency, and does not test robustness."},
+{"n": 59, "q": "In the evaluation of Natural Language Processing (NLP) systems, what do ‘validity’ and ‘reliability’ imply regarding the selection of evaluation metrics?", "o": ["Validity involves the metric’s ability to predict future trends in data, and reliability refers to its capacity to integrate with multiple data sources", "Validity ensures the metric accurately reflects the intended property to measure, while reliability ensures consistent results over repeated measurements.", "Validity is concerned with the metric’s computational cost, while reliability is about its applicability across different NLP platforms.", "Validity refers to the speed of metric computation, whereas reliability pertains to the metric’s performance in high-volume data processing."], "a": "B", "e": "Validity asks whether the metric measures what you intend to measure. Reliability asks whether it gives consistent results when repeated. Speed and cost are practical concerns, separate from both."},
+{"n": 60, "q": "What metrics would you use to evaluate the performance of a RAG workflow in terms of the accuracy of responses generated in relation to the input query? (Choose two.)", "o": ["Generator latency", "Retriever latency", "Tokens generated per second", "Response relevancy", "Context precision"], "a": "DE", "e": "Response relevancy checks whether the answer addresses the question, and context precision checks whether the retrieved passages are the useful ones. Latency and tokens per second measure speed, not accuracy."},
+{"n": 61, "q": "In the context of fine-tuning LLMs, which of the following metrics is most commonly used to assess the performance of a fine-tuned model?", "o": ["Number of layers", "Model size", "Accuracy on a validation set", "Training duration"], "a": "C", "e": "Results on held-out validation data show how well the fine-tuned model generalizes. Layers, size and training time describe the model or the process, not its quality."},
+{"n": 62, "q": "You have trained a deep learning model and want to perform A/B testing to evaluate its performance. What is the correct approach?", "o": ["Use the new model for a certain period of time and rely on user feedback to evaluate its performance.", "Use the new model for a certain period of time and compare the performance metrics with historical data of the old model.", "Use the new model for a certain period of time and then switch back to the old model to compare their performance.", "Use the new model by half of the randomly assigned users, and use the old model by another half, then compare their performance metrics."], "a": "D", "e": "Assign users at random to the old and new model at the same time and compare the metrics. Comparing against past data, or switching back later, mixes in changes caused by time."},
+{"n": 63, "q": "What distinguishes BLEU scores from ROUGE scores when evaluating natural language processing models?", "o": ["BLEU scores analyze syntactic structures, while ROUGE scores evaluate semantic accuracy.", "BLEU scores measure model efficiency, whereas ROUGE scores assess computational complexity.", "BLEU scores evaluate the ‘precision’ of translations, while ROUGE scores focus on the ‘recall’ of summarized text.", "BLEU scores determine the fluency of text generation, while ROUGE scores rate the uniqueness of generated text."], "a": "C", "e": "BLEU is precision-oriented: how much of the output appears in the reference. ROUGE is recall-oriented: how much of the reference appears in the output, which suits summarization."},
+{"n": 64, "q": "You have access to training data but no access to test data. What evaluation method can you use to assess the performance of your AI model?", "o": ["Average entropy approximation", "Greedy decoding", "Cross-validation", "Randomized controlled trial"], "a": "C", "e": "Cross-validation splits the training data into folds and tests on each held-out fold in turn, so you can estimate performance without a separate test set. Greedy decoding is a text generation method."},
+{"n": 65, "q": "Which metric is commonly used to evaluate machine-translation models?", "o": ["ROUGE score", "Perplexity", "F1 Score", "BLEU score"], "a": "D", "e": "BLEU compares n-grams of the translation with human references. ROUGE is mainly for summarization, perplexity for language modelling and F1 for classification."},
+{"n": 66, "q": "How does A/B testing contribute to the optimization of deep learning models' performance and effectiveness in real-world applications? (Choose two.)", "o": ["A/B testing in deep learning models is primarily used for selecting the best training dataset without requiring a model architecture or parameters.", "A/B testing is irrelevant in deep learning as it only applies to traditional statistical analysis and not complex neural network models", "A/B testing allows for the comparison of different model configurations or hyperparameters to identify the most effective setup for improved performance.", "A/B testing guarantees immediate performance improvements in deep learning models without the need for further analysis or experimentation.", "A/B testing helps validate the impact of changes or updates to deep learning models by statistically analyzing the outcomes of different versions to make informed decisions for model optimization."], "a": "CE", "e": "A/B testing compares configurations and uses statistics to confirm whether a change really helped. It guarantees no improvement by itself, and it applies to neural networks as well as to any other system."},
+{"n": 67, "q": "What is the Open Neural Network Exchange (ONNX) format used for?", "o": ["Representing deep learning models", "Reducing training time of neural networks", "Compressing deep learning models", "Sharing neural network literature"], "a": "A", "e": "ONNX is an open format for representing models, so one trained in PyTorch, for example, can run in another framework or runtime. It is not a compression or training-speed tool."},
+{"n": 68, "q": "You are in need of customizing your LLM via prompt engineering, prompt learning, or parameter efficient fine-tuning. Which framework helps you with all of these?", "o": ["Nvidia TensorRT", "Nvidia DALI", "Nvidia Triton", "Nvidia Nemo"], "a": "D", "e": "NeMo supports prompt engineering, prompt learning such as p-tuning, and parameter-efficient methods such as LoRA. TensorRT optimizes inference, DALI loads data and Triton serves models."},
+{"n": 69, "q": "Which of the following is a feature of the Nvidia Triton Inference Server?", "o": ["Model quantization", "Dynamic batching", "Gradient clipping", "Model pruning"], "a": "B", "e": "Dynamic batching combines separate incoming requests into one batch, which raises GPU throughput. Quantization and pruning are model optimizations done before serving, and gradient clipping belongs to training."},
+{"n": 70, "q": "Which of the following claims is correct about Tensor-RT and ONNX?", "o": ["Tensor-RT is used for model deployment and ONNX is used for model interchange.", "Tensor-RT is used for model deployment and ONNX is used for model creation.", "Tensor-RT is used for model creation and ONNX is used for model interchange.", "Tensor-RT is used for model creation and ONNX is used for model deployment."], "a": "A", "e": "TensorRT optimizes trained models for fast inference on NVIDIA GPUs. ONNX is the exchange format that carries models between frameworks. Neither one is used to create models."},
+{"n": 71, "q": "Which of the following claims is correct about quantization in the context of Deep Learning? (Choose two.)", "o": ["It only involves reducing the number of bits of the parameters.", "Quantization might help in saving power and reducing heat production.", "It leads to substantial loss of model accuracy.", "It consists in removing a quantity of weights whose values are zero.", "Helps reduce memory requirements and achieve better cache utilization."], "a": "BE", "e": "Quantization stores numbers in fewer bits, such as INT8 in place of FP32, saving memory, bandwidth and power. It can apply to activations as well as parameters, and accuracy loss is usually small. Removing weights is pruning."},
+{"n": 72, "q": "Which of the following optimizations are provided by TensorRT? (Choose two.)", "o": ["Data augmentation", "Variable learning rate", "Multi-Stream Execution", "Layer Fusion", "Residual connections"], "a": "CD", "e": "TensorRT fuses layers into single kernels and can run several inference streams in parallel. Data augmentation and learning rates belong to training, and residual connections are part of model design."},
+{"n": 73, "q": "What is the purpose of the NVIDIA NGC catalog?", "o": ["To provide a platform for testing and debugging software applications.", "To provide a platform for developers to collaborate and share software development projects.", "To provide a marketplace for buying and selling software development tools and resources.", "To provide a curated collection of GPU-optimized AI and data science software."], "a": "D", "e": "NGC is NVIDIA's catalog of GPU-optimized containers, pre-trained models, SDKs and Helm charts. It is not a marketplace or a code collaboration site."},
+{"n": 74, "q": "Imagine you are training an LLM consisting of billions of parameters and your training dataset is significantly larger than the available RAM in your system. Which of the following would be an alternative?", "o": ["Using the GPU memory to extend the RAM capacity for storing the dataset and move the dataset in and out of the GPU, using the PCI bandwidth possibly.", "Using a memory-mapped file that allows the library to access and operate on elements of the dataset without needing to fully load it into memory.", "Discarding the excess of data and pruning the dataset to the capacity of the RAM, resulting in reduced latency during inference.", "Eliminating sentences that are syntactically different by semantically equivalent, possibly reducing the risk of the model hallucinating as it is trained to get to the point."], "a": "B", "e": "A memory-mapped file stays on disk and only the parts being read are loaded into RAM, so the dataset can be far larger than memory. Hugging Face Datasets works this way. GPU memory is scarcer than RAM, and discarding data hurts quality."},
+{"n": 75, "q": "When implementing data parallel training, which of the following considerations needs to be taken into account?", "o": ["The model weights are synced across all processes/devices only at the end of every epoch.", "A master-worker method for syncing the weights across different processes is desirable due to its scalability.", "A ring all-reduce is an efficient algorithm for syncing the weights across different processes/devices.", "The model weights are kept independent for as long as possible, increasing the model exploration."], "a": "C", "e": "In ring all-reduce each GPU exchanges gradients only with its neighbours, so bandwidth is used evenly and it scales well. A central master becomes a bottleneck, and syncing happens at every step, not every epoch."},
+{"n": 76, "q": "What is a key advantage of using NVIDIA NIM microservices for software developers working with generative AI models?", "o": ["Simplified deployment with pre-optimized inference engines and standard APIs.", "Built-in natural language processing capabilities for all applications.", "Automatic creation of custom AI models without the need for training data", "Exclusive support for NVIDIA hardware, limiting deployment flexibility."], "a": "A", "e": "NIM packages models as containers with optimized inference engines and industry-standard APIs, so deployment takes little setup. It does not create custom models without data."},
+{"n": 77, "q": "Which technique is used in prompt engineering to guide LLMs in generating more accurate and contextually appropriate responses?", "o": ["Increasing the model's parameter count.", "Training the model with additional data.", "Choosing another model architecture.", "Leveraging the system message."], "a": "D", "e": "The system message sets the role, rules and tone before the user's prompt, which steers the output without changing the model. The other options change the model itself, so they are not prompt engineering."},
+{"n": 78, "q": "Which model deployment framework is used to deploy an NLP project, especially for high-performance inference in production environments?", "o": ["NeMo", "HuggingFace", "NVIDIA Triton", "Nvidia DeepStream"], "a": "C", "e": "Triton Inference Server is made for production serving, with dynamic batching, concurrent models and support for several frameworks. NeMo is for building models, and DeepStream is for video analytics."},
+{"n": 79, "q": "Which Python library is specifically designed for working with large language models (LLMs)?", "o": ["Pandas", "NumPy", "Scikit-learn", "HuggingFace Transformers"], "a": "D", "e": "Hugging Face Transformers gives ready access to thousands of pre-trained language models, with tokenizers and training tools. Pandas, NumPy and Scikit-learn are general data libraries."},
+{"n": 80, "q": "What are the critical requirements for successfully implementing Retrieval Augmented Generation (RAG) in a typical enterprise setting?", "o": ["Prompt Engineering", "Data Retrieval Mechanism", "Fine-Tuning", "Zero-shot learning"], "a": "B", "e": "RAG depends on retrieval: without a good way to index and fetch the right enterprise data, the generator has nothing reliable to work from. Fine-tuning and zero-shot learning are optional."},
+{"n": 81, "q": "What is the fundamental role of LangChain in an LLM workflow?", "o": ["To directly manage the hardware resources used by LLMs.", "To act as a replacement for traditional programming languages.", "To reduce the size of AI foundation models.", "To orchestrate LLM components into complex workflows"], "a": "D", "e": "LangChain connects prompts, models, retrievers, tools and memory into chains or agents. It does not manage hardware or compress models."},
+{"n": 82, "q": "Which of the following is a key characteristic of Rapid Application Development (RAD)?", "o": ["Minimal user feedback during the development process.", "Iterative prototyping with active user involvement.", "Extensive upfront planning before any development.", "Linear progression through predefined project phases."], "a": "B", "e": "RAD builds quick prototypes and refines them with constant user feedback. Heavy upfront planning and a fixed sequence of phases describe the waterfall model."},
+{"n": 83, "q": "In the context of machine learning model deployment, how can Docker be utilized to enhance the process?", "o": ["To reduce the computational resources needed for training models.", "To provide a consistent environment for model training and inference.", "To directly increase the accuracy of machine learning models.", "To automatically generate features for machine learning models."], "a": "B", "e": "A Docker image packs the code, libraries and versions together, so the model behaves the same on a laptop, a server or the cloud. It does not change accuracy or reduce the compute needed."},
+{"n": 84, "q": "You are a data scientist working on deploying deep learning models. Your team is discussing the use of Tensor-RT and ONNX for optimizing and deploying models efficiently. In this context, which of the following statements accurately describes the roles of Tensor-RT and ONNX in your project? (Choose two.)", "o": ["Tensor-RT is designed for model creation and training, while ONNX specializes in optimizing models for deployment on specific hardware.", "Tensor-RT functions as a hardware accelerator for deep learning tasks, while ONNX is a programming language used to develop machine learning algorithms.", "Tensor-RT is primarily focused on accelerating inference performance by optimizing models for deployment, whereas ONNX serves as a format for interoperability, allowing models to be exchanged between various deep learning frameworks.", "Tensor-RT is used for creating deep learning models from scratch, while ONNX is responsible for deploying these models.", "Tensor-RT is used for optimizing and deploying deep learning models on NVIDIA GPUs, while ONNX is utilized for model interchangeability between different frameworks."], "a": "CE", "e": "TensorRT optimizes trained models for inference on NVIDIA GPUs, while ONNX lets models move between frameworks. TensorRT is not a training tool, and ONNX is a file format, not a programming language."},
+{"n": 85, "q": "Which technology will allow you to deploy an LLM for production application?", "o": ["Triton", "Falcon", "Git", "Pandas"], "a": "A", "e": "Triton is an inference server for production. Falcon is itself an LLM, Git is version control and Pandas is for data tables."},
+{"n": 86, "q": "“Hallucinations” is a term coined to describe when LLM models produce what?", "o": ["Outputs are only similar to the input data.", "Images from a prompt description.", "Correct sounding results that are wrong.", "Grammatically incorrect or broken outputs."], "a": "C", "e": "A hallucination is fluent, confident output that is false or made up. The grammar is usually fine, which is why it is easy to miss."},
+{"n": 87, "q": "Which of the following options describes best the Nemo Guardrails platform?", "o": ["Ensuring scalability and performance of large language models in pre-training and inference.", "Developing and designing advanced machine learning models capable of interpreting and integrating various forms of data.", "Ensuring the ethical use of artificial intelligence systems by monitoring and enforcing compliance with predefined rules and regulations.", "Building advanced data factories for generative AI services in the context of language models."], "a": "C", "e": "NeMo Guardrails enforces rules you define about what an LLM application may discuss and how it responds. It sits around the model at run time and is not a training or data platform."},
+{"n": 88, "q": "In the development of Trustworthy AI, what is the significance of ‘Certification’ as a principle?", "o": ["It ensures that AI systems are transparent in their decision-making processes", "It requires AI systems to be developed with an ethical consideration for societal impacts.", "It involves verifying that AI models are fit for their intended purpose according to regional or industry-specific standards.", "It mandates that AI models comply with relevant laws and regulations specific to their deployment region and industry."], "a": "C", "e": "Certification means checking that a model is fit for its purpose against regional or industry standards. The option about laws describes legal compliance, and the one about explaining decisions describes transparency."},
+{"n": 89, "q": "What is confidential computing?", "o": ["A technique for securing computer hardware and software from potential threats.", "A process for designing and applying AI systems in a manner that is explainable, fair, and verifiable.", "A technique for aligning the output of the AI models with human beliefs.", "A method for interpreting and integrating various forms of data in AI systems"], "a": "A", "e": "Confidential computing protects data while it is being processed, using hardware-based trusted execution environments. Of these options, only the one on securing hardware and software fits. Explainability and alignment are separate topics."},
+{"n": 90, "q": "Which of the following principles are widely recognized for building trustworthy AI? (Choose two.)", "o": ["Conversational", "Low latency", "Privacy", "Scalability", "Nondiscrimination"], "a": "CE", "e": "Privacy and nondiscrimination are core principles, along with safety, security and transparency. Low latency and scalability are engineering goals, and conversational is a feature."},
+{"n": 91, "q": "How can Retrieval Augmented Generation (RAG) help developers to build a trustworthy AI system?", "o": ["RAG can enhance the security features of AI systems, ensuring confidential computing and encrypted traffic.", "RAG can improve the energy efficiency of AI systems, reducing their environmental impact and cooling requirements.", "RAG can align AI models with one another, improving the accuracy of AI systems through cross-checking.", "RAG can generate responses that cite reference material from an external knowledge base, ensuring transparency and verifiability."], "a": "D", "e": "RAG answers can point to the documents they came from, so users can check them. It does not encrypt traffic, save energy or align models with each other."},
+{"n": 92, "q": "When composing an LLM orchestration to perform chat, you can minimize the amount of time and compute necessary to guardrail against inappropriate inputs by using what practice?", "o": ["Using chain-of-thought reasoning", "Using structured output to call tools", "Using an embedding classifier", "Using a well-refined text generation prompt"], "a": "C", "e": "A small embedding classifier can screen an input quickly and cheaply before the LLM is called. Prompt-based or chain-of-thought checks need a full LLM generation each time."},
+{"n": 93, "q": "Which of the following techniques can be used to ensure content authenticity in AI models?", "o": ["Data augmentation techniques", "Model interpretability", "Data lineage tracking", "Adversarial training"], "a": "C", "e": "Data lineage records where data came from and how it was changed, which lets you verify that content is authentic. Interpretability explains model decisions, and adversarial training improves robustness."},
+{"n": 94, "q": "Which aspect in the development of ethical AI systems ensures they align with societal values and norms?", "o": ["Achieving the highest possible level of prediction accuracy in AI models.", "Implementing complex algorithms to enhance AI's problem-solving capabilities.", "Ensuring AI systems have explicable decision-making processes.", "Developing AI systems with autonomy from human decision-making."], "a": "C", "e": "When decisions can be explained, people can check them against social values and hold someone responsible. Accuracy and algorithm complexity say nothing about ethics, and removing human oversight works against it."},
+{"n": 95, "q": "What is a key feature of NVIDIA's NeMo Guardrails framework in promoting trustworthy AI for generative models?", "o": ["It allows developers to implement content filtering and topic boundaries.", "It restricts model usage to pre-approved, curated datasets only.", "It automatically generates adversarial examples to test model robustness.", "It provides hardware-level encryption for all AI model parameters."], "a": "A", "e": "NeMo Guardrails lets developers define allowed topics, filter unsafe content and control the dialogue. It is not an encryption tool, and it does not restrict you to curated datasets."},
+{"n": 96, "q": "Which principle of Trustworthy AI primarily concerns the ethical implications of AI's impact on society and includes considerations for both potential misuse and unintended consequences?", "o": ["Accountability", "Legal Responsibility", "Certification", "Data Privacy"], "a": "A", "e": "Accountability means taking responsibility for the effects of an AI system, including misuse and unintended harm. Certification checks fitness for purpose, and data privacy covers personal data only."}
+];
+{
+const TOPICS=[['Core machine learning and AI',36],['Data analysis',50],['Experimentation',66],['Software development',85],['Trustworthy AI',96]];
+const SECS=72, PASS=70;   // seconds per question (60 min for 50) and practice pass mark in percent
+const KEY='nca-genl-exam-v2', LET='ABCDE';
+const $=i=>document.getElementById(i), esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const Q=Object.fromEntries(D.map(x=>[x.n,x])), topic=n=>TOPICS.findIndex(t=>n<=t[1]);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S={phase:'home'}, tick, warned;
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const rnd=k=>crypto.getRandomValues(new Uint32Array(1))[0]%k;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 3D city ---------- */
+const City=(()=>{
+  let rn,sc,cam,tw=[],t=0,geo,mode='home';
+  const HUE={idle:[0x7b2eff,.5],new:[0x2b3a7a,.35],seen:[0xff4d6d,.4],ans:[0x39ffb0,.6],rev:[0xff2ecc,.7],revans:[0xff2ecc,.7],cur:[0xffffff,.8],ok:[0x39ffb0,.6],no:[0xff2d55,.7],skip:[0x55608a,.25]};
+  const TALL={new:1,seen:1.6,ans:4,rev:3,revans:4.5,cur:8,no:2.6,skip:.7};
+  const VIEW={home:[0,10,23,3],exam:[0,13,21,1],done:[0,11,20,-1]};
+  function init(){
+    if(!window.THREE)return;
+    try{rn=new THREE.WebGLRenderer({canvas:$('stage'),antialias:true,alpha:true})}catch{return}
+    rn.setPixelRatio(Math.min(devicePixelRatio,1.75));
+    sc=new THREE.Scene();sc.fog=new THREE.FogExp2(0x04060f,.026);
+    cam=new THREE.PerspectiveCamera(55,1,.1,140);cam.position.set(0,10,23);
+    sc.add(new THREE.AmbientLight(0x6a7ab0,1));
+    for(const [c,x,y,z] of [[0x00f0ff,-14,16,12],[0xff2ecc,15,11,-6]]){const l=new THREE.PointLight(c,1.4,80);l.position.set(x,y,z);sc.add(l)}
+    const g=new THREE.GridHelper(120,60,0x00f0ff,0x1b2858);g.material.transparent=true;g.material.opacity=.4;sc.add(g);
+    geo=new THREE.BoxGeometry(1.35,1,1.35);geo.translate(0,.5,0);
+    addEventListener('resize',size);size();build(96);loop();
+  }
+  function build(n){
+    if(!sc)return;
+    tw.forEach(b=>{sc.remove(b);b.material.dispose()});tw=[];
+    const cols=n>60?16:n>30?10:9,rows=Math.ceil(n/cols),gap=n>60?2.4:3;
+    const cs=[0x00f0ff,0x7b2eff,0xff2ecc,0x39ffb0];
+    for(let i=0;i<n;i++){
+      const c=cs[(i*7+(i/5|0))%4],m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.5,transparent:true,opacity:.86,roughness:.3,metalness:.5});
+      const b=new THREE.Mesh(geo,m);
+      b.position.set((i%cols-(cols-1)/2)*gap,0,((i/cols|0)-(rows-1)/2)*gap-3);
+      b.scale.y=.1;b.userData={h:1+Math.random()*6,glow:.5,ph:Math.random()*6.3,col:new THREE.Color(c)};
+      sc.add(b);tw.push(b);
+    }
+  }
+  function paint(st){st.forEach((s,i)=>{const u=tw[i]?.userData;if(!u)return;u.col.set(HUE[s][0]);u.glow=HUE[s][1];u.h=s=='ok'?5+(i*37%5)*.6:TALL[s]});if(still)draw(1)}
+  function draw(k){
+    for(const b of tw){const u=b.userData,h=u.h*(mode=='home'?1+Math.sin(t*2+u.ph)*.16:1);
+      b.scale.y+=(h-b.scale.y)*k;b.material.color.lerp(u.col,k);b.material.emissive.lerp(u.col,k);b.material.emissiveIntensity+=(u.glow-b.material.emissiveIntensity)*k}
+    const v=VIEW[mode],z=v[2]*(cam.aspect<.8?1.35:1);
+    cam.position.x+=(Math.sin(t*.35)*(mode=='exam'?3:7)-cam.position.x)*k;cam.position.y+=(v[1]-cam.position.y)*k;cam.position.z+=(z-cam.position.z)*k;
+    cam.lookAt(0,v[3],-3);rn.render(sc,cam);
+  }
+  function loop(){if(still)return draw(1);requestAnimationFrame(loop);if(document.hidden)return;t+=.008;draw(.06)}
+  function size(){rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(still)draw(1)}
+  return{init,build,paint,view:m=>{mode=m;if(rn&&still)draw(1)}};
+})();
+
+/* ---------- marking ---------- */
+const picked=n=>S.a[n]||'';
+const full=n=>picked(n).length==Q[n].a.length;
+const verdict=n=>!full(n)?'skip':picked(n)==Q[n].a?'ok':'no';
+const state=n=>S.rev[n]?(full(n)?'revans':'rev'):full(n)?'ans':S.seen[n]?'seen':'new';
+const hms=s=>[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');
+function tally(){const r={ok:0,no:0,skip:0};S.q.forEach(x=>r[verdict(x.n)]++);return r}
+
+/* ---------- setting the paper ---------- */
+function paper(size){
+  if(size>=D.length)return shuffle(D);
+  const pool=D.filter(x=>x.n!=65);               // Q65 repeats Q57, so short papers never carry both
+  let quota=TOPICS.map((_,k)=>{const e=pool.filter(x=>topic(x.n)==k).length*size/pool.length;return{k,n:Math.floor(e),r:e%1}});
+  let left=size-quota.reduce((s,x)=>s+x.n,0);
+  [...quota].sort((a,b)=>b.r-a.r).slice(0,left).forEach(x=>x.n++);
+  return shuffle(quota.flatMap(x=>shuffle(pool.filter(y=>topic(y.n)==x.k)).slice(0,x.n)));
+}
+function begin(list){                             // questions and options are both reshuffled here, on every attempt
+  const dur=Math.round(list.length*SECS/60)*60||60;
+  S={phase:'exam',name:$('name').value.trim(),dur,end:Date.now()+dur*1000,i:0,a:{},rev:{},seen:{},
+     q:shuffle(list).map(x=>({n:x.n,o:shuffle(x.o.map((_,k)=>k)).join('')}))};
+  show();
+}
+
+/* ---------- exam ---------- */
+const legend=()=>{const c={ans:0,seen:0,rev:0,revans:0,new:0};S.q.forEach(x=>c[state(x.n)]++);
+  return [['ans','#0b7a51','Answered'],['seen','#8e2540','Not answered'],['rev','#a3158a','For review'],['new','#2a3565','Not visited']].map(([k,col,l])=>`<span><b style="background:${col}">${k=='rev'?c.rev+c.revans:c[k]}</b>${l}</span>`).join('')};
+const WORD={ok:'Correct',no:'Wrong',skip:'Left'};
+const FILT={miss:v=>v!='ok',no:v=>v=='no',skip:v=>v=='skip',ok:v=>v=='ok',all:()=>true};
+const inList=()=>S.q.map((_,i)=>i).filter(i=>S.phase!='review'||FILT[S.f](verdict(S.q[i].n)));
+function marks(){
+  if(S.phase=='review'){
+    const r=tally(),l=inList();
+    $('tabs').innerHTML=[['miss','Wrong and left',r.no+r.skip],['no','Wrong',r.no],['skip','Left',r.skip],['ok','Correct',r.ok],['all','All',S.q.length]].map(x=>`<button data-f="${x[0]}" aria-pressed="${S.f==x[0]}" ${x[2]?'':'disabled'}>${x[1]} (${x[2]})</button>`).join('');
+    [...$('pal').children].forEach((b,i)=>{const v=verdict(S.q[i].n);b.hidden=!l.includes(i);b.className=v+(i==S.i?' cur':'');b.setAttribute('aria-label',`Question ${i+1}, ${WORD[v]}`)});
+    City.paint(S.q.map((x,i)=>i==S.i?'cur':verdict(x.n)));return save();
+  }
+  [...$('pal').children].forEach((b,i)=>{const n=S.q[i].n,s=state(n);b.className=s+(i==S.i?' cur':'');b.setAttribute('aria-label',`Question ${i+1}, ${{ans:'answered',seen:'not answered',rev:'marked for review',revans:'answered and marked for review',new:'not visited'}[s]}`);b.setAttribute('aria-current',i==S.i)});
+  $('key').innerHTML=legend();
+  const n=S.q[S.i].n,x=Q[n],p=picked(n).length;
+  $('mark').textContent=S.rev[n]?'Remove review mark':'Mark for review';
+  $('clear').disabled=!p;
+  $('more').textContent=x.a.length>1&&p==1?'Choose one more to complete this answer.':'';
+  City.paint(S.q.map((x,i)=>i==S.i?'cur':state(x.n)));save();
+}
+const step=d=>{const l=inList(),k=l.indexOf(S.i)+d;if(l[k]!=null)go(l[k])};
+function go(i,first){
+  if(i<0||i>=S.q.length)return;
+  const rvw=S.phase=='review';
+  const dir=i<S.i?'back':'fwd';S.i=i;
+  const {n,o}=S.q[i],x=Q[n],two=x.a.length>1;S.seen[n]=1;
+  $('qtop').innerHTML=`<b>Question ${i+1} of ${S.q.length}</b><span class="tag">${TOPICS[topic(n)][0]}</span>${two?'<span class="tag c2">Choose two</span>':''}${rvw?`<span class="vd ${verdict(n)}">${WORD[verdict(n)]}</span>`:'<span class="mut">1 mark</span>'}`;
+  $('qt').textContent=x.q.replace(/ ?\(Choose two\.\)/,'');
+  $('ops').innerHTML=[...o].map((k,j)=>{const right=rvw&&x.a.includes(LET[k]),mine=rvw&&picked(n).includes(LET[k]);return`<label class="op ${two?'sq':''} ${right?'rt':mine?'wr':''}"><input type="${two?'checkbox':'radio'}" name="op" value="${LET[k]}" ${picked(n).includes(LET[k])?'checked':''} ${rvw?'disabled':''}><i>${LET[j]}</i><span>${esc(x.o[k])}</span>${right||mine?`<em>${right&&mine?'Your answer, correct':right?'Correct answer':'Your answer'}</em>`:''}</label>`}).join('');
+  $('exp').hidden=!rvw;if(rvw){$('exp').innerHTML='<b>Explanation</b>'+esc(x.e);$('more').textContent=verdict(n)=='skip'?'You left this question.':''}
+  const l=inList(),at=l.indexOf(i);$('prev').disabled=!at;$('next').disabled=rvw&&at==l.length-1;$('next').textContent=rvw?'Next':at==l.length-1?'Save and finish':'Save and next';$('scroll').scrollTop=0;
+  const c=$('card');c.classList.remove('fwd','back');void c.offsetWidth;c.classList.add(dir);
+  marks();
+  if(!first){$('qt').focus({preventScroll:true});if(c.getBoundingClientRect().top<60)scrollTo(0,0)}
+  const cur=$('pal').children[i],p=$('pal');if(p.scrollHeight>p.clientHeight)p.scrollTop=cur.offsetTop-p.offsetTop-p.clientHeight/2;
+}
+$('ops').onchange=e=>{
+  const n=S.q[S.i].n,x=Q[n],v=e.target.value;
+  if(x.a.length==1)S.a[n]=v;
+  else{
+    if(e.target.checked&&picked(n).length>=2){e.target.checked=false;$('more').textContent='Only two answers allowed. Untick one first.';return}
+    S.a[n]=[...document.querySelectorAll('[name=op]:checked')].map(b=>b.value).sort().join('');
+  }
+  marks();
+};
+const next=()=>S.phase=='review'?step(1):S.i==S.q.length-1?ask():go(S.i+1);
+$('next').onclick=next;$('prev').onclick=()=>step(-1);
+$('clear').onclick=()=>{delete S.a[S.q[S.i].n];document.querySelectorAll('[name=op]').forEach(b=>b.checked=false);marks()};
+$('mark').onclick=()=>{const n=S.q[S.i].n;S.rev[n]?delete S.rev[n]:S.rev[n]=1;marks()};
+$('pal').onclick=e=>{const b=e.target.closest('button');if(b)go([...$('pal').children].indexOf(b))};
+function ask(){$('dkey').innerHTML=legend();$('dlg').showModal()}
+$('sub1').onclick=$('sub2').onclick=()=>{if(S.phase=='review'){S.phase='done';show()}else ask()};$('stay').onclick=()=>$('dlg').close();$('yes').onclick=()=>finish();
+addEventListener('keydown',e=>{
+  if(!['exam','review'].includes(S.phase)||$('dlg').open||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  const k=e.key.toUpperCase(),b=k.length==1&&document.querySelectorAll('[name=op]')[LET.indexOf(k)];
+  if(LET.includes(k)&&b)b.click();else if(k=='N')next();else if(k=='P')step(-1);else if(k=='M'&&S.phase=='exam')$('mark').click();
+});
+function clock(){
+  const s=Math.max(0,Math.ceil((S.end-Date.now())/1000)),c=$('clock');
+  c.textContent=hms(s);c.className=s<=300?'low':s<=S.dur*.25?'mid':'';$('left').style.transform=`scaleX(${s/S.dur})`;
+  if(s<=300&&s>0&&!warned){warned=1;$('live').textContent='Less than five minutes left.'}
+  if(!s)finish(true);
+}
+function finish(auto){
+  if(S.phase!='exam')return;
+  S.phase='done';S.auto=!!auto;S.at=Math.min(Date.now(),S.end);S.used=Math.min(S.dur,Math.round((S.at-S.end)/1000+S.dur));
+  if($('dlg').open)$('dlg').close();show();
+}
+
+/* ---------- scorecard ---------- */
+function card(){
+  const r=tally(),N=S.q.length,pc=Math.round(r.ok/N*1000)/10,pass=pc>=PASS,tried=r.ok+r.no;
+  return{r,N,pc,pass,acc:tried?Math.round(r.ok/tried*100)+'%':'0%',
+    top:TOPICS.map((t,k)=>{const q=S.q.filter(x=>topic(x.n)==k);return{l:t[0],n:q.length,ok:q.filter(x=>verdict(x.n)=='ok').length}}).filter(t=>t.n)};
+}
+function result(){
+  const c=card(),when=new Date(S.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+  $('rh').textContent=`${S.name}, you scored ${c.pc}%`;
+  $('rs').textContent=[`NCA-GENL practice exam, ${c.N} question${c.N>1?'s':''}`,when].join(' · ')+(S.auto?' · Submitted automatically when time ran out':'');
+  $('sheet').classList.toggle('fail',!c.pass);
+  $('mk').textContent=c.r.ok;$('mkof').textContent=`out of ${c.N}`;$('rr').textContent=c.pass?'Pass':'Fail';
+  $('arc').setAttribute('stroke-dasharray','0 200');setTimeout(()=>$('arc').setAttribute('stroke-dasharray',`${c.pc} 200`),80);
+  $('facts').innerHTML=[['Percentage',c.pc+'%'],['Correct',c.r.ok],['Wrong',c.r.no],['Left',c.r.skip],['Accuracy',c.acc],['Time taken',hms(S.used)],['Pass mark',PASS+'%']].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+  $('topics').innerHTML=c.top.map(t=>{const p=t.ok/t.n*100;return`<div class="tp"><span>${t.l}</span><div><i style="width:${p}%;background:${p>=PASS?'var(--green)':p>=50?'var(--amber)':'var(--red)'}"></i></div><b>${t.ok}/${t.n}</b></div>`}).join('');
+  City.paint(S.q.map(x=>verdict(x.n)));
+  const m=c.r.no+c.r.skip;$('miss').textContent=m?`Go through wrong and left questions (${m})`:'Review all answers';$('retry').hidden=!m;$('retry').textContent=`Retake only these ${m}`;
+  $('map').innerHTML=S.q.map((x,i)=>{const v=verdict(x.n);return`<button class="${v}" aria-label="Question ${i+1}, ${WORD[v]}">${i+1}</button>`}).join('');
+}
+function review(f,i){S.phase='review';S.f=f;S.i=i??S.q.findIndex(x=>FILT[f](verdict(x.n)));show()}
+$('miss').onclick=()=>review(tally().ok<S.q.length?'miss':'all');
+$('map').onclick=e=>{const b=e.target.closest('button');if(b)review('all',[...$('map').children].indexOf(b))};
+$('retry').onclick=()=>begin(S.q.filter(x=>verdict(x.n)!='ok').map(x=>Q[x.n]));
+$('tabs').onclick=e=>{const f=e.target.dataset.f;if(!f)return;S.f=f;const l=inList();go(l.includes(S.i)?S.i:l[0]);document.querySelector(`[data-f=${f}]`).focus()};
+$('copy').onclick=async()=>{
+  const c=card(),t=[`NCA-GENL practice exam: ${S.name}`,`Marks: ${c.r.ok}/${c.N} (${c.pc}%), ${c.pass?'Pass':'Fail'}`,`Correct ${c.r.ok}, wrong ${c.r.no}, left ${c.r.skip}, time ${hms(S.used)}`,...c.top.map(t=>`${t.l}: ${t.ok}/${t.n}`)].join('\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch{$('copy').textContent='Copy blocked'}
+  setTimeout(()=>$('copy').textContent='Copy scorecard',1800);
+};
+if(self===top){$('pdf').hidden=false;$('pdf').onclick=()=>print()}   // browsers refuse printing inside an embedded frame
+$('again').onclick=()=>{S={phase:'home',name:S.name};show()};
+$('form').onsubmit=e=>{e.preventDefault();if(!$('name').value.trim()){$('name').value='';$('name').reportValidity();return}begin(paper(+document.querySelector('[name=paper]:checked').value))};
+$('form').oninput=()=>{S.name=$('name').value;save()};
+
+/* ---------- screens ---------- */
+function show(){
+  clearInterval(tick);warned=0;
+  const rvw=S.phase=='review';
+  for(const p of['home','exam','done'])$(p).hidden=p!=(rvw?'exam':S.phase);
+  $('exam').classList.toggle('reviewing',rvw);
+  $('name').value=S.name||'';$('agree').checked=false;
+  City.build(S.q?.length||96);City.view(rvw?'exam':S.phase);scrollTo(0,0);
+  if(S.phase=='exam'||rvw){
+    $('who').innerHTML=`<b>${rvw?'Answer review':'NCA-GENL practice exam'}</b><br>${esc(S.name)}`;
+    for(const x of['clock','left','clear','mark','key'])$(x).hidden=rvw;$('tabs').hidden=!rvw;
+    document.querySelector('.tip').textContent=rvw?'Keys: N next, P previous.':'Keys: A to E choose, N next, P previous, M mark for review.';
+    $('sub1').textContent=rvw?'Scorecard':'Submit';$('sub2').textContent=rvw?'Back to scorecard':'Submit exam';
+    $('pal').innerHTML=S.q.map((_,i)=>`<button>${i+1}</button>`).join('');
+    go(S.i,true);if(!rvw){tick=setInterval(clock,500);clock()}
+  }else if(S.phase=='done'){result();$('rh').focus({preventScroll:true})}
+  save();
+}
+function start(d){
+  let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o?.phase&&(o.phase=='home'||o.q?.every(x=>Q[x.n])))S=o;
+  City.init();show();
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
